@@ -4,10 +4,9 @@ import bcrypt from "bcrypt"
 
 const userSchema = new Schema({
 
-    user : {
+    username : {
         type : String,
-        required : true,
-        unique : true,
+        unique : true,  
         lowercase : true,
         trim : true,
         index : true
@@ -49,13 +48,11 @@ const userSchema = new Schema({
     timestamps : true
 })
 
-userSchema.pre("save" , async function (next) {
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) return;
 
-    if(!this.isModified("password")) return next();
-
-    this.password = bcrypt.hash(this.password , 10)
-    next()
-})
+    this.password = await bcrypt.hash(this.password, 10);
+});
 
 userSchema.methods.isPasswordCorrect = async function(password){
     return await bcrypt.compare(password , this.password)
